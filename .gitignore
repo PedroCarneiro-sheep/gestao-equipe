@@ -1,0 +1,45 @@
+# ===== Backend =====
+sistema/backend/target/
+sistema/backend/.idea/
+sistema/backend/*.iml
+sistema/backend/.vscode/
+sistema/backend/.classpath
+sistema/backend/.project
+sistema/backend/.settings/
+sistema/backend/HELP.md
+sistema/backend/.env
+sistema/backend/.env.local
+
+# ===== Frontend =====
+sistema/frontend/node_modules/
+sistema/frontend/dist/
+sistema/frontend/.vite/
+sistema/frontend/.env
+sistema/frontend/.env.local
+sistema/frontend/*.log
+
+# ===== Docker =====
+docker/postgres/backups/*.sql
+docker/postgres/backups/*.dump
+!docker/postgres/backups/.gitkeep
+
+# ===== Geral =====
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db
+
+# ===== IDEs =====
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ===== Claude Code (config local da maquina) =====
+.claude/settings.local.json
+
+# ===== Logs/Tmp =====
+logs/
+tmp/
+*.tmp

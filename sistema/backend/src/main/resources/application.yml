@@ -1,0 +1,94 @@
+spring:
+  application:
+    name: gestao-equipe
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:55432/gestao_equipe}
+    username: ${DB_USER:gestao}
+    password: ${DB_PASSWORD:gestao}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway e o dono do schema (master + tenant). Multi-tenancy SCHEMA e
+      # incompativel com validacao/geracao automatica do Hibernate.
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        # O connection provider e o tenant resolver sao injetados como beans Spring
+        # em HibernateMultiTenantConfig (HibernatePropertiesCustomizer).
+        format_sql: false
+        jdbc:
+          time_zone: America/Sao_Paulo
+
+  flyway:
+    enabled: false  # gerenciado manualmente em FlywayMultiTenantConfig (master + tenant separados)
+
+  mail:
+    host: ${MAIL_HOST:smtp-relay.brevo.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+  task:
+    execution:
+      pool:
+        core-size: 4
+        max-size: 8
+        queue-capacity: 100
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+  forward-headers-strategy: framework
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:troque-este-segredo-em-producao-com-pelo-menos-32-caracteres}
+    expiration-hours: 8
+    cookie-name: gestao_equipe_token
+    cookie-secure: ${JWT_COOKIE_SECURE:false}
+    cookie-domain: ${JWT_COOKIE_DOMAIN:}
+
+  tenant:
+    base-domain: ${TENANT_BASE_DOMAIN:localhost}
+    schema-prefix: tenant_
+    reserved-slugs: api,www,admin,app,dashboard,auth,static,assets,cdn,public,private,system,root,sistema
+
+  admin:
+    # Token de bootstrap pro onboarding (Fase 1, ate o auth completo da Fase 2).
+    # Vazio = endpoint de onboarding desabilitado.
+    bootstrap-token: ${ADMIN_BOOTSTRAP_TOKEN:}
+
+  cors:
+    allowed-origin-pattern: ${CORS_ALLOWED_ORIGIN_PATTERN:http://*.localhost:5173}
+
+  email:
+    from: ${MAIL_FROM:no-reply@gestao-equipe.local}
+    from-name: ${MAIL_FROM_NAME:Sistema de Gestao de Equipe}
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: INFO
+    com.gestao.equipe: DEBUG
+    org.hibernate.SQL: INFO
