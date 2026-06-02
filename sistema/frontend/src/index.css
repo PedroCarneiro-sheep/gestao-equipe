@@ -224,5 +224,34 @@ button:disabled { opacity: .6; cursor: default; }
 .lista-simples { list-style: none; padding: 0; margin: 0 0 .8rem; }
 .lista-simples li { padding: .35rem 0; border-bottom: 1px solid var(--cinza-borda); display: flex; align-items: center; gap: .5rem; }
 .lista-simples li:last-child { border-bottom: none; }
-.lista-simples li small { color: var(--cinza-claro); }
+.lista-simples li small { color: var(--cinza-claro); margin-left: auto; }
 .lista-simples li .btn-link { margin-left: auto; }
+
+/* ===== Tarefas (Fase 4) ===== */
+.btn-mini { padding: .25rem .6rem; font-size: .8rem; width: auto; margin: 0 .3rem 0 0; }
+.badge-status { padding: .15rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 600; white-space: nowrap; }
+.st-pendente   { background: #e5e7eb; color: #374151; }
+.st-andamento  { background: #dbeafe; color: #1d4ed8; }
+.st-aguardando { background: #fef9c3; color: #854d0e; }
+.st-reprovada  { background: #fee2e2; color: var(--vermelho); }
+.st-concluida  { background: #dcfce7; color: var(--verde); }
+.badge-atrasada { margin-left: .4rem; padding: .1rem .45rem; border-radius: 999px; font-size: .68rem; font-weight: 700; background: #fee2e2; color: var(--vermelho); }
+.motivo-reprova { font-size: .78rem; color: var(--vermelho); margin-top: .2rem; }
+.check-membro { display: inline-flex; align-items: center; gap: .3rem; font-size: .85rem; margin-right: .4rem; white-space: nowrap; }
+.check-membro input { width: auto; margin: 0; }
+.bloco-responsaveis { margin: .6rem 0; padding: .6rem 0; border-top: 1px solid var(--cinza-borda); }
+.bloco-responsaveis h3 { margin: 0 0 .5rem; font-size: .9rem; }
+
+/* ===== Modal ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.4);
+  display: flex; align-items: center; justify-content: center; z-index: 50;
+}
+.modal {
+  background: #fff; border-radius: 12px; padding: 1.5rem; width: min(480px, 92vw);
+  box-shadow: 0 10px 40px rgba(0,0,0,.2);
+}
+.modal h2 { margin-top: 0; }
+.modal textarea { width: 100%; resize: vertical; }
+.modal-acoes { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1rem; }
+.modal-acoes .btn-primario, .modal-acoes .btn-secundario { width: auto; margin: 0; }

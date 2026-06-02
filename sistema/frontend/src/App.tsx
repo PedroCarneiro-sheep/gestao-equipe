@@ -9,6 +9,9 @@ import { UsuariosPage } from './pages/UsuariosPage';
 import { EquipesPage } from './pages/EquipesPage';
 import { DepartamentosPage } from './pages/DepartamentosPage';
 import { SegmentosPage } from './pages/SegmentosPage';
+import { TarefasPage } from './pages/TarefasPage';
+import { MinhasTarefasPage } from './pages/MinhasTarefasPage';
+import { AprovacoesPage } from './pages/AprovacoesPage';
 
 export function App() {
   return (
@@ -26,6 +29,9 @@ export function App() {
           <Route path="/equipes" element={<EquipesPage />} />
           <Route path="/departamentos" element={<DepartamentosPage />} />
           <Route path="/segmentos" element={<SegmentosPage />} />
+          <Route path="/tarefas" element={<TarefasPage />} />
+          <Route path="/minhas-tarefas" element={<MinhasTarefasPage />} />
+          <Route path="/aprovacoes" element={<AprovacoesPage />} />
         </Route>
       </Route>
 

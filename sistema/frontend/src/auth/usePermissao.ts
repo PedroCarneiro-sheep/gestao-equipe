@@ -29,5 +29,11 @@ export function usePermissao() {
     podeVerEstrutura: nivel === 'ADMINISTRADOR' || nivel === 'GERENTE' || nivel === 'LIDER',
     podeGerenciarEquipes: nivel === 'ADMINISTRADOR' || nivel === 'GERENTE',
     podeAlocarMembros: nivel === 'ADMINISTRADOR' || nivel === 'LIDER',
+    // Tarefas (Fase 4)
+    podeCriarTarefas: nivel === 'ADMINISTRADOR' || nivel === 'GERENTE' || nivel === 'LIDER',
+    podeGerirTarefas: nivel === 'ADMINISTRADOR' || nivel === 'GERENTE' || nivel === 'LIDER',
+    podeAtribuirResponsaveis: nivel === 'ADMINISTRADOR' || nivel === 'LIDER',
+    podeAprovar: nivel === 'ADMINISTRADOR' || nivel === 'LIDER',
+    isMembro: nivel === 'MEMBRO',
   };
 }
