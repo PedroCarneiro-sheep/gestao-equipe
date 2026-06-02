@@ -3,8 +3,9 @@
 SaaS multi-tenant (schema-per-tenant Postgres) para gestao de tarefas com hierarquia
 Administrador / Gerente / Lider / Membro.
 
-**Status:** Fase 2 (Auth + usuarios) concluida e verificada.
-Veja [docs/ROADMAP.md](docs/ROADMAP.md) para o plano completo.
+**Status:** Fases 0-4 concluidas e verificadas (multi-tenant, auth/RBAC, estrutura
+organizacional, tarefas core com estado-maquina). Veja [docs/ROADMAP.md](docs/ROADMAP.md)
+para o plano completo.
 
 ## Stack
 
@@ -21,7 +22,24 @@ Veja [docs/ROADMAP.md](docs/ROADMAP.md) para o plano completo.
 - **JDK 17+** instalado (script descobre automaticamente; tambem aceita `JAVA_HOME`)
 - **Node 18+** com npm
 
-## Setup rapido
+## Rodar tudo no Docker (stack completa)
+
+Sobe Postgres + backend (Spring Boot) + frontend (build Vite servido por Nginx,
+que faz proxy de `/api` preservando o `Host` para o multi-tenant funcionar):
+
+```powershell
+docker compose up -d --build
+```
+
+- Sistema: `http://acme.localhost:5173` (login `admin@acme.com` / `senha12345`)
+- API direta / Swagger: `http://localhost:8080/swagger-ui.html`
+- Parar: `docker compose down` (dados do Postgres persistem no volume)
+
+As portas e segredos saem do `.env` (veja `.env.example`): `FRONTEND_PORT` (5173),
+`BACKEND_PORT` (8080), `ADMIN_BOOTSTRAP_TOKEN`, `JWT_SECRET`. Dentro da rede do
+compose o backend fala com `postgres:5432`; o Nginx do frontend com `backend:8080`.
+
+## Setup local (sem Docker para backend/frontend)
 
 ```powershell
 # 1. Copia variaveis de ambiente
@@ -121,8 +139,8 @@ Depois, no navegador (Chrome/Edge resolvem `*.localhost` sozinhos):
 - RBAC por nivel: admin cria gerente; gerente cria lider; lider cria membro.
 - Sem SMTP configurado, o link de reset de senha e logado no console do backend.
 
-## Proximos passos (Fase 3)
+## Proximos passos (Fase 5)
 
-Estrutura organizacional: CRUD de departamentos, equipes (lider + gerente +
-departamento), segmentos de servico e tarefas padrao; alocacao de membros em
-equipes e o escopo de visibilidade por equipe.
+Scheduler + recorrencia: geracao automatica de tarefas a partir das tarefas padrao
+(cron mensal/anual, idempotente), monitor de atraso (persiste a flag `atrasada`) e
+de prazo proximo, iterando tenant a tenant.

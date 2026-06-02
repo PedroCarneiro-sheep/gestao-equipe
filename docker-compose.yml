@@ -26,6 +26,40 @@ services:
       timeout: 5s
       retries: 10
 
+  backend:
+    build: ./sistema/backend
+    container_name: gestao-equipe-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Dentro da rede do compose o Postgres atende em postgres:5432 (nao 55432).
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-gestao_equipe}
+      DB_USER: ${POSTGRES_USER:-gestao}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-gestao}
+      ADMIN_BOOTSTRAP_TOKEN: ${ADMIN_BOOTSTRAP_TOKEN:-dev-bootstrap-token}
+      JWT_SECRET: ${JWT_SECRET:-troque-este-segredo-em-producao-com-pelo-menos-32-caracteres}
+      JWT_COOKIE_SECURE: "false"
+      TENANT_BASE_DOMAIN: localhost
+      # Mesma origem do frontend (nginx faz proxy de /api), porta publicada do frontend.
+      CORS_ALLOWED_ORIGIN_PATTERN: "http://*.localhost:${FRONTEND_PORT:-5173}"
+      SWAGGER_ENABLED: "true"
+      TZ: America/Sao_Paulo
+    ports:
+      # Exposto pra acesso direto a API/Swagger; o frontend usa a rede interna.
+      - "${BACKEND_PORT:-8080}:8080"
+
+  frontend:
+    build: ./sistema/frontend
+    container_name: gestao-equipe-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      # Acesse o sistema em http://acme.localhost:5173
+      - "${FRONTEND_PORT:-5173}:80"
+
 volumes:
   gestao_equipe_pgdata:
     name: gestao_equipe_pgdata
