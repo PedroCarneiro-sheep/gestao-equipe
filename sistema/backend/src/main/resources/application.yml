@@ -54,6 +54,10 @@ server:
   servlet:
     context-path: /
   forward-headers-strategy: framework
+  error:
+    # Inclui a mensagem da excecao no corpo de erro (ex.: ResponseStatusException)
+    # para o frontend exibir o motivo real em vez de um fallback generico.
+    include-message: always
 
 app:
   jwt:
