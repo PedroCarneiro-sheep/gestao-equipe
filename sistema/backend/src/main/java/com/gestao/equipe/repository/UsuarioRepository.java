@@ -4,6 +4,7 @@ import com.gestao.equipe.entity.Usuario;
 import com.gestao.equipe.enums.NivelHierarquico;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,5 +26,14 @@ public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
 
     List<Usuario> findByNivelInOrderByNomeAsc(List<NivelHierarquico> niveis);
 
+    List<Usuario> findByNivelAndAtivoTrueOrderByNomeAsc(NivelHierarquico nivel);
+
     List<Usuario> findAllByOrderByNomeAsc();
+
+    /** Membros (e demais usuarios) alocados em uma das equipes informadas. */
+    List<Usuario> findByEquipeIdInOrderByNomeAsc(Collection<UUID> equipeIds);
+
+    long countByEquipeIdAndAtivoTrue(UUID equipeId);
+
+    boolean existsByEquipeId(UUID equipeId);
 }

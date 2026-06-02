@@ -5,7 +5,7 @@ import { NIVEL_LABEL } from '../types';
 
 export function Layout() {
   const { usuario, slug, logout } = useAuth();
-  const { podeCriarUsuarios } = usePermissao();
+  const { podeCriarUsuarios, podeVerEstrutura, podeGerenciarDepartamentos, podeGerenciarSegmentos } = usePermissao();
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -23,6 +23,9 @@ export function Layout() {
         <nav className="topbar-nav">
           <NavLink to="/" end>Dashboard</NavLink>
           {podeCriarUsuarios && <NavLink to="/usuarios">Usuários</NavLink>}
+          {podeVerEstrutura && <NavLink to="/equipes">Equipes</NavLink>}
+          {podeGerenciarDepartamentos && <NavLink to="/departamentos">Departamentos</NavLink>}
+          {podeGerenciarSegmentos && <NavLink to="/segmentos">Segmentos</NavLink>}
         </nav>
         <div className="topbar-user">
           {usuario && (

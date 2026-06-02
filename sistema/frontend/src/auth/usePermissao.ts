@@ -23,5 +23,11 @@ export function usePermissao() {
     podeCriarUsuarios: !!nivel && PODE_CRIAR[nivel].length > 0,
     podeEditarUsuarios: nivel === 'ADMINISTRADOR' || nivel === 'GERENTE',
     niveisQuePodeCriar: nivel ? PODE_CRIAR[nivel] : [],
+    // Estrutura organizacional (Fase 3)
+    podeGerenciarDepartamentos: nivel === 'ADMINISTRADOR',
+    podeGerenciarSegmentos: nivel === 'ADMINISTRADOR',
+    podeVerEstrutura: nivel === 'ADMINISTRADOR' || nivel === 'GERENTE' || nivel === 'LIDER',
+    podeGerenciarEquipes: nivel === 'ADMINISTRADOR' || nivel === 'GERENTE',
+    podeAlocarMembros: nivel === 'ADMINISTRADOR' || nivel === 'LIDER',
   };
 }

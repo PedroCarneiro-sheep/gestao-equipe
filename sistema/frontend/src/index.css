@@ -208,3 +208,21 @@ button:disabled { opacity: .6; cursor: default; }
 }
 .badge-ativo { background: #dcfce7; color: var(--verde); }
 .badge-inativo { background: #fee2e2; color: var(--vermelho); }
+
+/* ===== Sub-bloco (tarefas padrao / membros expandidos em uma linha) ===== */
+.sub-bloco {
+  background: #fafafa;
+  border: 1px solid var(--cinza-borda);
+  border-radius: 8px;
+  padding: .9rem 1.1rem;
+  margin: .25rem 0;
+}
+.sub-bloco h3 { margin: 0 0 .6rem; font-size: .95rem; }
+.sub-bloco .tabela { margin-bottom: .8rem; }
+.sub-bloco .form-inline { margin-bottom: 0; }
+
+.lista-simples { list-style: none; padding: 0; margin: 0 0 .8rem; }
+.lista-simples li { padding: .35rem 0; border-bottom: 1px solid var(--cinza-borda); display: flex; align-items: center; gap: .5rem; }
+.lista-simples li:last-child { border-bottom: none; }
+.lista-simples li small { color: var(--cinza-claro); }
+.lista-simples li .btn-link { margin-left: auto; }

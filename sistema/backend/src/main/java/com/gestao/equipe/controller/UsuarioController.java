@@ -1,5 +1,6 @@
 package com.gestao.equipe.controller;
 
+import com.gestao.equipe.dto.AlocarMembroRequest;
 import com.gestao.equipe.dto.AlterarSenhaRequest;
 import com.gestao.equipe.dto.AtualizarUsuarioRequest;
 import com.gestao.equipe.dto.CriarUsuarioRequest;
@@ -45,6 +46,12 @@ public class UsuarioController {
         return usuarioService.listar();
     }
 
+    @GetMapping("/alocaveis")
+    @PreAuthorize("hasAnyAuthority('ADMINISTRADOR','LIDER')")
+    public List<UsuarioResponse> alocaveis() {
+        return usuarioService.listarAlocaveis();
+    }
+
     @GetMapping("/{id}")
     public UsuarioResponse obter(@PathVariable UUID id) {
         return usuarioService.obter(id);
@@ -60,5 +67,12 @@ public class UsuarioController {
     public ResponseEntity<Void> alterarSenha(@Valid @RequestBody AlterarSenhaRequest request) {
         usuarioService.alterarSenha(request);
         return ResponseEntity.noContent().build();
+    }
+
+    /** Aloca/transfere um MEMBRO em uma equipe (ou remove, com equipeId nulo). */
+    @PutMapping("/{id}/equipe")
+    @PreAuthorize("hasAnyAuthority('ADMINISTRADOR','LIDER')")
+    public UsuarioResponse alocarEmEquipe(@PathVariable UUID id, @RequestBody AlocarMembroRequest request) {
+        return usuarioService.alocarEmEquipe(id, request.equipeId());
     }
 }
