@@ -22,7 +22,7 @@ const STATUS_VALUES: StatusTarefa[] = [
 ];
 
 export function TarefasPage() {
-  const { podeCriarTarefas, podeAtribuirResponsaveis } = usePermissao();
+  const { podeCriarTarefas, podeAtribuirResponsaveis, podeGerirTarefas, isAdmin } = usePermissao();
   const qc = useQueryClient();
   const [filtroStatus, setFiltroStatus] = useState<StatusTarefa | ''>('');
   const [aberta, setAberta] = useState<string | null>(null);
@@ -37,6 +37,7 @@ export function TarefasPage() {
     <div className="page">
       <h1>Tarefas</h1>
 
+      {isAdmin && <JobsAdmin />}
       {podeCriarTarefas && <FormNovaTarefa />}
 
       <div className="form-linha" style={{ margin: '0 0 1rem' }}>
@@ -79,6 +80,7 @@ export function TarefasPage() {
                   <tr>
                     <td colSpan={8}>
                       <DetalheTarefa tarefa={t} podeAtribuir={podeAtribuirResponsaveis}
+                                     podeEditar={podeGerirTarefas}
                                      onMutado={() => qc.invalidateQueries({ queryKey: ['tarefas'] })} />
                     </td>
                   </tr>
@@ -206,16 +208,26 @@ function FormNovaTarefa() {
   );
 }
 
-function DetalheTarefa({ tarefa, podeAtribuir, onMutado }: {
-  tarefa: Tarefa; podeAtribuir: boolean; onMutado: () => void;
+function DetalheTarefa({ tarefa, podeAtribuir, podeEditar, onMutado }: {
+  tarefa: Tarefa; podeAtribuir: boolean; podeEditar: boolean; onMutado: () => void;
 }) {
+  const [editando, setEditando] = useState(false);
   return (
     <div className="sub-bloco">
       {tarefa.descricao && <p><strong>Descrição:</strong> {tarefa.descricao}</p>}
       <p>
         <strong>Recorrência:</strong> {RECORRENCIA_LABEL[tarefa.recorrencia]} ·{' '}
         <strong>Criada por:</strong> {tarefa.criadaPorNome ?? '—'}
+        {podeEditar && tarefa.status !== 'CONCLUIDA' && (
+          <button className="btn-link" onClick={() => setEditando((v) => !v)}>
+            {editando ? 'cancelar edição' : 'editar'}
+          </button>
+        )}
       </p>
+
+      {editando && (
+        <FormEditarTarefa tarefa={tarefa} onMutado={() => { setEditando(false); onMutado(); }} />
+      )}
 
       {podeAtribuir && tarefa.status !== 'CONCLUIDA' && (
         <EditorResponsaveis tarefa={tarefa} onMutado={onMutado} />
@@ -274,6 +286,91 @@ function EditorResponsaveis({ tarefa, onMutado }: { tarefa: Tarefa; onMutado: ()
         {salvar.isPending ? 'Salvando…' : 'Salvar responsáveis'}
       </button>
       {erro && <div className="alerta-erro">{erro}</div>}
+    </div>
+  );
+}
+
+function FormEditarTarefa({ tarefa, onMutado }: { tarefa: Tarefa; onMutado: () => void }) {
+  const [titulo, setTitulo] = useState(tarefa.titulo);
+  const [descricao, setDescricao] = useState(tarefa.descricao ?? '');
+  const [segmentoId, setSegmentoId] = useState(tarefa.segmentoId);
+  const [prioridade, setPrioridade] = useState<Prioridade>(tarefa.prioridade);
+  const [prazo, setPrazo] = useState(tarefa.prazo);
+  const [recorrencia, setRecorrencia] = useState<Recorrencia>(tarefa.recorrencia);
+  const [observacoes, setObservacoes] = useState(tarefa.observacoes ?? '');
+  const [erro, setErro] = useState('');
+
+  const { data: segmentos } = useQuery({
+    queryKey: ['segmentos'],
+    queryFn: async () => (await api.get<SegmentoServico[]>('/segmentos-servico')).data,
+  });
+
+  const salvar = useMutation({
+    mutationFn: () =>
+      api.put(`/tarefas/${tarefa.id}`, { titulo, descricao, segmentoId, prioridade, prazo, recorrencia, observacoes }),
+    onSuccess: () => { setErro(''); onMutado(); },
+    onError: (err) => setErro(mensagemErro(err)),
+  });
+
+  return (
+    <div className="bloco-responsaveis">
+      <h3>Editar tarefa</h3>
+      <div className="form-linha">
+        <input placeholder="Título" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
+        <select value={segmentoId} onChange={(e) => setSegmentoId(e.target.value)}>
+          {(segmentos ?? []).filter((s) => s.ativo || s.id === tarefa.segmentoId)
+            .map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
+        </select>
+        <select value={prioridade} onChange={(e) => setPrioridade(e.target.value as Prioridade)}>
+          <option value="ALTA">Alta</option>
+          <option value="MEDIA">Média</option>
+          <option value="BAIXA">Baixa</option>
+        </select>
+        <input type="date" value={prazo} onChange={(e) => setPrazo(e.target.value)} />
+        <select value={recorrencia} onChange={(e) => setRecorrencia(e.target.value as Recorrencia)}>
+          <option value="UNICA">Única</option>
+          <option value="MENSAL">Mensal</option>
+          <option value="ANUAL">Anual</option>
+        </select>
+      </div>
+      <div className="form-linha">
+        <input placeholder="Descrição" value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+        <input placeholder="Observações" value={observacoes} onChange={(e) => setObservacoes(e.target.value)} />
+      </div>
+      <button className="btn-primario btn-mini" disabled={salvar.isPending} onClick={() => salvar.mutate()}>
+        {salvar.isPending ? 'Salvando…' : 'Salvar tarefa'}
+      </button>
+      {erro && <div className="alerta-erro">{erro}</div>}
+    </div>
+  );
+}
+
+function JobsAdmin() {
+  const qc = useQueryClient();
+  const [msg, setMsg] = useState('');
+
+  const rodar = useMutation({
+    mutationFn: (job: string) => api.post(`/admin/jobs/${job}`),
+    onSuccess: (resp) => {
+      const d = resp.data as { job: string; quantidade: number };
+      setMsg(`Job "${d.job}": ${d.quantidade} registro(s) afetado(s).`);
+      qc.invalidateQueries({ queryKey: ['tarefas'] });
+    },
+    onError: (err) => setMsg(mensagemErro(err)),
+  });
+
+  return (
+    <div className="form-inline">
+      <h2>Jobs (admin)</h2>
+      <div className="form-linha">
+        <button className="btn-secundario btn-mini" disabled={rodar.isPending}
+                onClick={() => rodar.mutate('gerar-recorrentes')}>Gerar recorrentes</button>
+        <button className="btn-secundario btn-mini" disabled={rodar.isPending}
+                onClick={() => rodar.mutate('marcar-atrasadas')}>Marcar atrasadas</button>
+        <button className="btn-secundario btn-mini" disabled={rodar.isPending}
+                onClick={() => rodar.mutate('verificar-prazo-proximo')}>Verificar prazo próximo</button>
+      </div>
+      {msg && <small className="nota">{msg}</small>}
     </div>
   );
 }
