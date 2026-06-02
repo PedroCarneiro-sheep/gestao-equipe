@@ -14,6 +14,7 @@ sistema/backend/.env.local
 sistema/frontend/node_modules/
 sistema/frontend/dist/
 sistema/frontend/.vite/
+sistema/frontend/*.tsbuildinfo
 sistema/frontend/.env
 sistema/frontend/.env.local
 sistema/frontend/*.log

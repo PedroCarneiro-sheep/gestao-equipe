@@ -3,7 +3,7 @@
 SaaS multi-tenant (schema-per-tenant Postgres) para gestao de tarefas com hierarquia
 Administrador / Gerente / Lider / Membro.
 
-**Status:** Fase 1 (Multi-tenant infra + onboarding) concluida e verificada.
+**Status:** Fase 2 (Auth + usuarios) concluida e verificada.
 Veja [docs/ROADMAP.md](docs/ROADMAP.md) para o plano completo.
 
 ## Stack
@@ -111,8 +111,18 @@ Depois, no navegador (Chrome/Edge resolvem `*.localhost` sozinhos):
 > Clientes nao-navegador (curl/.NET) nao resolvem `*.localhost` no Windows; use
 > `curl.exe -H "Host: acme.localhost" http://127.0.0.1:8080/api/ping` para testar.
 
-## Proximos passos (Fase 2)
+## Login e usuarios (Fase 2)
 
-Auth + usuarios: login com lookup duplo (master + tenant), JWT cookie HttpOnly,
-`@PreAuthorize` por nivel, esqueci-senha, CRUD de usuarios com escopo hierarquico,
-anti-bruteforce (Bucket4j) e telas de login/usuarios no frontend.
+- Frontend (Chrome/Edge resolvem `*.localhost`): `http://acme.localhost:5173`
+  → tela de login. Use `admin@acme.com` / `senha12345` (org de teste `acme`).
+- Backend: `POST /api/auth/login` seta cookie HttpOnly; `GET /api/auth/me`,
+  `POST /api/auth/logout`, `POST /api/auth/esqueci-senha`,
+  `POST /api/auth/redefinir-senha`; CRUD em `/api/usuarios`.
+- RBAC por nivel: admin cria gerente; gerente cria lider; lider cria membro.
+- Sem SMTP configurado, o link de reset de senha e logado no console do backend.
+
+## Proximos passos (Fase 3)
+
+Estrutura organizacional: CRUD de departamentos, equipes (lider + gerente +
+departamento), segmentos de servico e tarefas padrao; alocacao de membros em
+equipes e o escopo de visibilidade por equipe.

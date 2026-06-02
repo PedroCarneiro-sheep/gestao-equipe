@@ -1,0 +1,27 @@
+import { useAuth } from './AuthContext';
+import type { Nivel } from '../types';
+
+/** Quem (chave) pode criar quais niveis — espelha a matriz do backend (UsuarioService). */
+const PODE_CRIAR: Record<Nivel, Nivel[]> = {
+  ADMINISTRADOR: ['GERENTE', 'LIDER', 'MEMBRO'],
+  GERENTE: ['LIDER', 'MEMBRO'],
+  LIDER: ['MEMBRO'],
+  MEMBRO: [],
+};
+
+/**
+ * Permissoes derivadas do nivel do usuario logado. So decide o que MOSTRAR — a
+ * autorizacao de verdade e sempre no backend (defense-in-depth).
+ */
+export function usePermissao() {
+  const { usuario } = useAuth();
+  const nivel = usuario?.nivel;
+
+  return {
+    nivel,
+    isAdmin: nivel === 'ADMINISTRADOR',
+    podeCriarUsuarios: !!nivel && PODE_CRIAR[nivel].length > 0,
+    podeEditarUsuarios: nivel === 'ADMINISTRADOR' || nivel === 'GERENTE',
+    niveisQuePodeCriar: nivel ? PODE_CRIAR[nivel] : [],
+  };
+}

@@ -12,5 +12,7 @@ public interface OrganizacaoRepository extends JpaRepository<Organizacao, UUID> 
 
     Optional<Organizacao> findBySlugAndAtivoTrue(String slug);
 
+    Optional<Organizacao> findBySchemaName(String schemaName);
+
     boolean existsBySlug(String slug);
 }

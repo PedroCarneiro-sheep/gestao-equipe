@@ -1,23 +1,29 @@
-import { Routes, Route, Link } from 'react-router-dom';
-
-function Home() {
-  const tenant = window.location.hostname.split('.')[0];
-  return (
-    <div className="page">
-      <h1>Sistema de Gestao de Equipe</h1>
-      <p>Tenant detectado pelo subdominio: <code>{tenant}</code></p>
-      <p>Bootstrap da Fase 0 OK. Pronto para Fase 1 (multi-tenant infra).</p>
-      <nav>
-        <Link to="/">Home</Link>
-      </nav>
-    </div>
-  );
-}
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { Layout } from './components/Layout';
+import { LoginPage } from './pages/LoginPage';
+import { EsqueciSenhaPage } from './pages/EsqueciSenhaPage';
+import { RedefinirSenhaPage } from './pages/RedefinirSenhaPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { UsuariosPage } from './pages/UsuariosPage';
 
 export function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
+      {/* Publicas */}
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/esqueci-senha" element={<EsqueciSenhaPage />} />
+      <Route path="/redefinir-senha" element={<RedefinirSenhaPage />} />
+
+      {/* Protegidas (dentro do Layout) */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<Layout />}>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/usuarios" element={<UsuariosPage />} />
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
