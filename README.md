@@ -3,9 +3,9 @@
 SaaS multi-tenant (schema-per-tenant Postgres) para gestao de tarefas com hierarquia
 Administrador / Gerente / Lider / Membro.
 
-**Status:** Fases 0-4 concluidas e verificadas (multi-tenant, auth/RBAC, estrutura
-organizacional, tarefas core com estado-maquina). Veja [docs/ROADMAP.md](docs/ROADMAP.md)
-para o plano completo.
+**Status:** Fases 0-5 concluidas e verificadas (multi-tenant, auth/RBAC, estrutura
+organizacional, tarefas core com estado-maquina, scheduler + recorrencia). Veja
+[docs/ROADMAP.md](docs/ROADMAP.md) para o plano completo.
 
 ## Stack
 
@@ -139,8 +139,12 @@ Depois, no navegador (Chrome/Edge resolvem `*.localhost` sozinhos):
 - RBAC por nivel: admin cria gerente; gerente cria lider; lider cria membro.
 - Sem SMTP configurado, o link de reset de senha e logado no console do backend.
 
-## Proximos passos (Fase 5)
+## Scheduler e recorrencia (Fase 5)
 
-Scheduler + recorrencia: geracao automatica de tarefas a partir das tarefas padrao
-(cron mensal/anual, idempotente), monitor de atraso (persiste a flag `atrasada`) e
-de prazo proximo, iterando tenant a tenant.
+Geracao automatica de tarefas a partir das tarefas padrao (cron mensal/anual,
+idempotente), monitor de atraso (persiste a flag `atrasada`) e de prazo proximo,
+iterando tenant a tenant.
+
+## Proximos passos
+
+Dashboards (Fase 6) — ver [docs/ROADMAP.md](docs/ROADMAP.md).
